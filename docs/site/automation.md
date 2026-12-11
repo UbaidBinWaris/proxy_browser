@@ -32,7 +32,7 @@ Automation runs headlessly; manual sessions keep using Launch and Sessions. Work
 | `upload` | Set one or more upload fixtures on a file input |
 | `switchPage` | Continue on the main page or a pop-up (`main`, `popup:1` … `popup:9`) |
 | `assertVisible` | Expect an element to be visible |
-| `assertText` | Expect an element's text |
+| `assertText` | Wait for a substring in an element's DOM text |
 | `assertUrl` | Expect the URL to contain a value |
 | `assertStatus` | Expect the final document's HTTP status (100–599) |
 | `assertScreenshot` | Compare a screenshot with an approved baseline (see [Visual comparisons](#visual-comparisons)) |
@@ -54,7 +54,11 @@ Enable **Strict form execution** in the scenario editor for forms where continui
 - A text, visibility, URL or screenshot assertion must follow the final action. HTTP status alone is insufficient. Choose a confirmation that uniquely identifies successful acceptance; the runner cannot infer what your site's success message means.
 - Set matrix **Retries** to **0**. A matrix or suite containing a strict scenario rejects automatic retries before starting. Manual reruns, other matrix cases and scheduled runs remain separate executions and can repeat submissions; this mode does not provide server-side idempotency.
 
-Keep the page's third-party scripts enabled. Use **Check script loaded** to verify each required vendor's script and initialization or populated hidden field; loading a script alone does not prove that its provider accepted a submission. End the scenario with an assertion for the actual success confirmation, rather than assuming a successful click or HTTP 200 means the form was accepted. Add scenarios for required-field validation, expired sessions, delayed initialization, rejected responses and submission timeouts using synthetic test data.
+Keep the page's third-party scripts enabled. Use **Check script loaded** to verify each required vendor's script and initialization or populated hidden field; loading a script alone does not prove that its provider accepted a submission. End the scenario with an assertion for the actual success confirmation, rather than assuming a successful click or HTTP 200 means the form was accepted.
+
+If the confirmation element starts hidden, add **Expect visible** before **Expect text** on the same selector. The text check can match content already in the DOM while it is still hidden. You can open your staging form in a [separate virtual browser](https://cloudbrowser.tv/virtual-browser) to identify the confirmation a visitor actually sees.
+
+Add scenarios for required-field validation, expired sessions, delayed initialization, rejected responses and submission timeouts using synthetic test data.
 
 If a submission was sent but its confirmation did not arrive, treat the outcome as unknown and reconcile it with the site's records before running again. Strict execution cannot undo a sent request or guarantee that later asynchronous scripts have finished. For sites whose protection blocks approved automation, arrange owner-approved access through [Site access tokens](/docs/site-access-tokens) or the site's supported testing integration. This option does not promise an undetectable browser or bypass protection.
 
